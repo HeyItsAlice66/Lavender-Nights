@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17131d">
+<title>Lavender Nights | Bedside Clock</title>
+<style>
+:root{
+  --bg:#17131d; --panel:#211b29; --panel2:#292131; --pink:#e8bfd3;
+  --lav:#c9b9e8; --muted:#a99bb4; --line:#493b50; --glow:rgba(216,178,218,.13);
+  --brightness:1;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:#f5eaf2;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:grid;place-items:center;padding:22px;overflow-x:hidden}
+.ambient{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 35%,var(--glow),transparent 62%);opacity:var(--brightness);transition:opacity .3s}
+.app{width:min(900px,100%);position:relative;z-index:1}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.brand{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--lav);font-weight:700}
+.status{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:7px 11px;border-radius:99px}
+.status:before{content:"";display:inline-block;width:6px;height:6px;background:#b9d9c1;border-radius:50%;margin:0 7px 1px 0}
+.face{border:1px solid rgba(222,190,222,.17);border-radius:30px;background:linear-gradient(145deg,rgba(42,33,51,.97),rgba(25,20,31,.98));padding:clamp(22px,5vw,48px);box-shadow:0 24px 80px #09070d88;min-height:520px;display:flex;flex-direction:column;justify-content:space-between;filter:brightness(var(--brightness));transition:filter .25s}
+.date-row{display:flex;justify-content:space-between;align-items:center;gap:16px;color:var(--lav);font-size:clamp(11px,1.6vw,14px);letter-spacing:.13em;text-transform:uppercase}
+.moon{font-size:21px;opacity:.9}
+.center{text-align:center;padding:42px 0 30px}
+.time{font-size:clamp(76px,17vw,150px);font-weight:300;letter-spacing:-.075em;line-height:1;color:var(--pink);font-variant-numeric:tabular-nums;text-shadow:0 0 38px #e8bfd322}
+.period{font-size:.28em;letter-spacing:.02em;color:var(--lav);vertical-align:middle;margin-left:10px;font-weight:400}
+.greeting{color:#cbb8ce;font-size:clamp(14px,2vw,18px);margin-top:19px;font-weight:350}
+.weather{display:flex;justify-content:center;align-items:center;gap:15px;margin-top:30px;color:#e9dce9}
+.weather-icon{font-size:38px}
+.temp{font-size:30px;font-weight:350;color:var(--pink);font-variant-numeric:tabular-nums}
+.condition{font-size:13px;color:var(--muted);margin-top:3px}
+.location{font-size:11px;color:#8f8098;margin-top:4px}
+.bottom{border-top:1px solid var(--line);padding-top:22px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.motto{font-size:12px;color:#ad9bb1;letter-spacing:.04em}
+.actions{display:flex;gap:9px}
+button{font:inherit;cursor:pointer;border:1px solid #65516b;background:#352a3c;color:#f4e8f1;border-radius:99px;padding:10px 15px;font-size:12px;transition:.2s}
+button:hover{background:#493750;border-color:#a98eae}
+button.primary{background:#dfb9d0;color:#241b29;border-color:#dfb9d0;font-weight:650}
+button.primary:hover{background:#f0cde0}
+.settings{margin-top:15px;border:1px solid var(--line);border-radius:20px;background:var(--panel);padding:0 22px;max-height:0;overflow:hidden;opacity:0;transition:max-height .35s,opacity .25s,padding .3s}
+.settings.open{max-height:520px;opacity:1;padding:22px}
+.settings h2{font-size:14px;font-weight:600;color:var(--pink);margin:0 0 17px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:8px;letter-spacing:.04em}
+input[type=text],select{width:100%;background:#17131d;border:1px solid #514258;border-radius:10px;color:#f4e8f1;padding:11px 12px;font:inherit;font-size:13px;outline:none}
+input:focus,select:focus{border-color:#d7b4d3}
+input[type=range]{width:100%;accent-color:#dcb8d3}
+.field small{display:block;color:#897a91;font-size:10px;margin-top:6px}
+.note{font-size:11px;color:#8f8098;line-height:1.5;margin-top:15px}
+.toast{min-height:18px;color:#d9bfd5;font-size:11px;margin-top:10px}
+@media(max-width:560px){body{padding:12px}.face{min-height:500px;border-radius:23px;padding:23px}.grid{grid-template-columns:1fr}.date-row{font-size:10px}.center{padding:35px 0}.bottom{align-items:flex-start;flex-direction:column}.actions{width:100%}.actions button{flex:1}}
+</style>
+</head>
+<body>
+<div class="ambient"></div>
+<main class="app">
+  <header class="top">
+    <div class="brand">✦ Lavender Nights</div>
+    <div class="status">Your quiet corner</div>
+  </header>
+  <section class="face" id="face">
+    <div class="date-row"><span id="date">Tuesday · 9 December</span><span class="moon">☾</span></div>
+    <div class="center">
+      <div class="time" id="time">10:48<span class="period">PM</span></div>
+      <div class="greeting" id="greeting">A little quiet at the end of the day.</div>
+      <div class="weather">
+        <div class="weather-icon" id="weatherIcon">☁</div>
+        <div style="text-align:left">
+          <div class="temp" id="temperature">--°</div>
+          <div class="condition" id="condition">Add a location for local weather</div>
+          <div class="location" id="weatherLocation">Weather is optional</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom">
+      <div class="motto">Breathe out. The day is done. ♡</div>
+      <div class="actions">
+        <button id="settingsButton">⚙ Settings</button>
+        <button class="primary" id="nightButton">☾ Night mode</button>
+      </div>
+    </div>
+  </section>
+  <section class="settings" id="settings">
+    <h2>Make yourself at home</h2>
+    <div class="grid">
+      <div class="field">
+        <label for="place">WEATHER LOCATION</label>
+        <input id="place" type="text" placeholder="Enter a town or city">
+        <small>Uses free Open-Meteo weather data. No account or API key.</small>
+      </div>
+      <div class="field">
+        <label for="format">CLOCK FORMAT</label>
+        <select id="format"><option value="12">12-hour</option><option value="24">24-hour</option></select>
+      </div>
+      <div class="field">
+        <label for="brightness">DISPLAY DIMMING · <span id="brightnessValue">80%</span></label>
+        <input id="brightness" type="range" min="15" max="100" value="80">
+        <small>This dims the webpage artwork, not the Echo's physical screen backlight.</small>
+      </div>
+      <div class="field">
+        <label for="nightBrightness">NIGHT MODE DIMMING · <span id="nightBrightnessValue">35%</span></label>
+        <input id="nightBrightness" type="range" min="10" max="70" value="35">
+        <small>Lower the interface brightness while you're settling down.</small>
+      </div>
+    </div>
+    <div class="actions" style="margin-top:17px">
+      <button class="primary" id="save">Save settings</button>
+      <button id="refreshWeather">↻ Refresh weather</button>
+    </div>
+    <div class="toast" id="message" aria-live="polite"></div>
+    <div class="note">Prototype note: Night mode changes this page's appearance only. It cannot override Alexa, disable recommendations elsewhere, or control the Echo Show's hardware brightness.</div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let nightMode = false;
+let settings = {format:"12",brightness:80,nightBrightness:35,place:""};
+function applyBrightness(){
+  const n = nightMode ? settings.nightBrightness : settings.brightness;
+  document.documentElement.style.setProperty("--brightness", n/100);
+  $("brightnessValue").textContent = settings.brightness + "%";
+  $("nightBrightnessValue").textContent = settings.nightBrightness + "%";
+}
+function tick(){
+  const now = new Date();
+  const opts = settings.format === "12"
+    ? {hour:"2-digit",minute:"2-digit",hour12:true}
+    : {hour:"2-digit",minute:"2-digit",hour12:false};
+  const parts = new Intl.DateTimeFormat("en-GB",opts).formatToParts(now);
+  const h = parts.find(p=>p.type==="hour")?.value || "";
+  const m = parts.find(p=>p.type==="minute")?.value || "";
+  const ap = parts.find(p=>p.type==="dayPeriod")?.value || "";
+  $("time").innerHTML = `${h}:${m}${ap ? `<span class="period">${ap.toUpperCase()}</span>` : ""}`;
+  $("date").textContent = new Intl.DateTimeFormat("en-GB",{weekday:"long",day:"numeric",month:"long"}).format(now);
+  const hour = now.getHours();
+  $("greeting").textContent = hour < 5 ? "The world can wait until morning." : hour < 12 ? "A gentle start to the day." : hour < 18 ? "Hope today is being kind to you." : "A little quiet at the end of the day.";
+}
+function loadSettings(){
+  try { settings = {...settings,...JSON.parse(localStorage.getItem("lavenderClockSettings")||"{}")}; } catch(e){}
+  $("format").value=settings.format;
+  $("place").value=settings.place;
+  $("brightness").value=settings.brightness;
+  $("nightBrightness").value=settings.nightBrightness;
+  applyBrightness();
+}
+function saveSettings(){
+  settings.format=$("format").value;
+  settings.place=$("place").value.trim();
+  settings.brightness=Number($("brightness").value);
+  settings.nightBrightness=Number($("nightBrightness").value);
+  try {localStorage.setItem("lavenderClockSettings",JSON.stringify(settings));} catch(e){}
+  applyBrightness(); tick();
+  $("message").textContent="Saved on this device. Your little clock is ready.";
+  if(settings.place) getWeather();
+}
+const weatherCodes = {
+  0:["Clear sky","☀"],1:["Mainly clear","🌤"],2:["Partly cloudy","⛅"],3:["Overcast","☁"],
+  45:["Fog","🌫"],48:["Rime fog","🌫"],51:["Light drizzle","🌦"],53:["Drizzle","🌦"],55:["Dense drizzle","🌧"],
+  61:["Light rain","🌦"],63:["Rain","🌧"],65:["Heavy rain","🌧"],71:["Light snow","🌨"],73:["Snow","❄"],75:["Heavy snow","❄"],
+  80:["Rain showers","🌦"],81:["Rain showers","🌧"],82:["Heavy showers","🌧"],95:["Thunderstorm","⛈"],96:["Thunderstorm","⛈"],99:["Thunderstorm","⛈"]
+};
+async function getWeather(){
+  const place=$("place").value.trim() || settings.place;
+  if(!place){$("condition").textContent="Add a location in Settings";return;}
+  $("condition").textContent="Finding your forecast…";
+  try{
+    const geo=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(place)}&count=1&language=en&format=json`);
+    if(!geo.ok) throw new Error("Location lookup unavailable");
+    const gj=await geo.json();
+    if(!gj.results?.length) throw new Error("Couldn't find that place. Try a nearby town.");
+    const p=gj.results[0];
+    const url=`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,weather_code&temperature_unit=celsius`;
+    const res=await fetch(url); if(!res.ok) throw new Error("Weather service unavailable");
+    const data=await res.json();
+    const code=data.current.weather_code;
+    const [desc,icon]=weatherCodes[code]||["Current conditions","☁"];
+    $("temperature").textContent=Math.round(data.current.temperature_2m)+"°";
+    $("condition").textContent=desc;
+    $("weatherIcon").textContent=icon;
+    $("weatherLocation").textContent=[p.name,p.admin1].filter(Boolean).join(", ");
+    $("message").textContent="Weather updated.";
+  }catch(err){
+    $("condition").textContent=err.message || "Weather couldn't be loaded";
+    $("weatherLocation").textContent="Check your connection and location";
+    $("temperature").textContent="--°";
+    $("weatherIcon").textContent="☁";
+  }
+}
+$("settingsButton").addEventListener("click",()=>$("settings").classList.toggle("open"));
+$("nightButton").addEventListener("click",()=>{
+  nightMode=!nightMode; applyBrightness();
+  $("nightButton").textContent=nightMode?"☀ Wake mode":"☾ Night mode";
+  $("greeting").textContent=nightMode?"Sleep well. Nothing else is needed. ♡":"Welcome back. Good morning.";
+});
+$("save").addEventListener("click",saveSettings);
+$("refreshWeather").addEventListener("click",getWeather);
+$("brightness").addEventListener("input",e=>{settings.brightness=Number(e.target.value);applyBrightness()});
+$("nightBrightness").addEventListener("input",e=>{settings.nightBrightness=Number(e.target.value);applyBrightness()});
+loadSettings(); tick(); setInterval(tick,1000);
+if(settings.place) getWeather();
+</script>
+</body>
+</html>
